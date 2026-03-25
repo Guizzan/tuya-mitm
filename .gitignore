@@ -1,0 +1,14 @@
+# Secrets — never commit
+.env
+certs/server.key
+certs/server.crt
+certs/*.pem
+
+# Runtime logs
+logs/
+
+# macOS
+.DS_Store
+
+# Compiled binary
+psk_proxy

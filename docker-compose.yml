@@ -1,0 +1,29 @@
+services:
+  tuya-mitm:
+    build: .
+    image: tuya-mitm:latest
+    container_name: tuya-mitm
+    restart: unless-stopped
+
+    # Bridge networking on macOS (host networking doesn't work on Docker Desktop)
+    ports:
+      - "4443:4443"    # fake Tuya HTTPS cloud (nginx SNI passthrough → here)
+      - "8886:8886"    # MQTT TLS-PSK (device connects directly)
+
+    environment:
+      - SERVER_IP=${SERVER_IP}
+      - DEVICE_ID=${DEVICE_ID}
+      - LOCAL_KEY=${LOCAL_KEY}
+      - HTTPS_PORT=4443
+      # ── HA MQTT broker (Mosquitto add-on inside HAOS) ──────────────────
+      - HA_MQTT_HOST=${HA_MQTT_HOST:-}
+      - HA_MQTT_PORT=${HA_MQTT_PORT:-1883}
+      - HA_MQTT_USER=${HA_MQTT_USER:-}
+      - HA_MQTT_PASS=${HA_MQTT_PASS:-}
+
+    # ── Optional: persist logs ────────────────────────────────────────────
+    volumes:
+      - ./logs:/var/log/tuya-mitm
+    # ── Optional: mount your own certs instead of auto-generated ─────────
+    # volumes:
+    #   - ./certs:/app/certs:ro
